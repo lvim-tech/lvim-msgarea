@@ -21,7 +21,7 @@ Requires **Neovim >= 0.12.x** and four lvim-tech plugins:
 [lvim-utils](https://github.com/lvim-tech/lvim-utils) (base),
 [lvim-ui](https://github.com/lvim-tech/lvim-ui) (the float toolkit + the zone seams),
 [lvim-hud](https://github.com/lvim-tech/lvim-hud) (the notify hub + the command-line) and
-[lvim-picker](https://github.com/lvim-tech/lvim-picker) (the in-zone navigator). Optional: `blink.cmp` for the
+[lvim-picker](https://github.com/lvim-tech/lvim-fuzzy-picker) (the in-zone navigator). Optional: `blink.cmp` for the
 blink completion dock.
 
 ## Installation
@@ -39,7 +39,7 @@ vim.pack.add({
     { src = "https://github.com/lvim-tech/lvim-utils" },
     { src = "https://github.com/lvim-tech/lvim-ui" },
     { src = "https://github.com/lvim-tech/lvim-hud" },
-    { src = "https://github.com/lvim-tech/lvim-picker" },
+    { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
     { src = "https://github.com/lvim-tech/lvim-msgarea" },
 })
 require("lvim-msgarea").setup({ enable = true })

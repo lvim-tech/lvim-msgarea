@@ -47,7 +47,7 @@ Native (vim.pack): >lua
         { src = "https://github.com/lvim-tech/lvim-utils" },
         { src = "https://github.com/lvim-tech/lvim-ui" },
         { src = "https://github.com/lvim-tech/lvim-hud" },
-        { src = "https://github.com/lvim-tech/lvim-picker" },
+        { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
         { src = "https://github.com/lvim-tech/lvim-msgarea" },
     })
     require("lvim-msgarea").setup({ enable = true })
