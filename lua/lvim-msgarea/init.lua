@@ -115,15 +115,12 @@ end
 
 --- The TOTAL height (lines) a hosted dock may occupy in the zone — the CENTRAL geometry authority
 --- (`lvim-utils.config.dock.geometry.area.height`), a fraction/absolute resolved to lines. The ONE ceiling for
---- every docked surface: a panel with a preview beside its list shares these rows between the two. nil when the
---- shared config is unavailable (the reserve then falls back to the msgarea `max_height`).
+--- every docked surface: a panel with a preview beside its list shares these rows between the two. nil when no
+--- height is configured there (the reserve then falls back to the msgarea `max_height`).
 ---@return integer?
 local function area_cap()
-    local ok, c = pcall(require, "lvim-utils.config")
-    if not ok then
-        return nil
-    end
-    local area = (((c or {}).dock or {}).geometry or {}).area
+    local c = require("lvim-utils.config")
+    local area = ((c.dock or {}).geometry or {}).area
     local h = area and area.height
     return type(h) == "number" and resolve(h) or nil
 end
@@ -1621,8 +1618,8 @@ local function install_interaction()
     -- ESCAPE the zone (blur back up): `<Esc>` always, plus the configurable `ui.keys.zone_escape` (default
     -- `<C-k>` / `<C-w>k`) from ANY focused segment — so the window-up / stack-up key leaves the zone. Change
     -- them globally via `setup({ ui = { keys = { zone_escape = … } } })`.
-    local ok_cfg, ucfg = pcall(require, "lvim-ui.config")
-    local escape = (ok_cfg and ucfg.keys and ucfg.keys.zone_escape) or { "<C-k>", "<C-w>k" }
+    local ucfg = require("lvim-ui.config")
+    local escape = (ucfg.keys and ucfg.keys.zone_escape) or { "<C-k>", "<C-w>k" }
     map("<Esc>", function()
         M.blur() -- a hard escape always leaves the zone, from the bar or the content
     end)
