@@ -42,11 +42,15 @@ history (browsed in the zone with a filter bar), and opt-in completion docks
 lvim-installer (recommended): >vim
     :LvimInstaller plugins
 <
+lvim-pack reads the plugin's pack.lua and installs what it requires by itself;
+with vim.pack or any other manager, list those dependencies yourself.
+
 Native (vim.pack): >lua
     vim.pack.add({
         { src = "https://github.com/lvim-tech/lvim-utils" },
         { src = "https://github.com/lvim-tech/lvim-ui" },
         { src = "https://github.com/lvim-tech/lvim-hud" },
+        { src = "https://github.com/lvim-tech/lvim-fuzzy-nvim" }, -- required by lvim-picker
         { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
         { src = "https://github.com/lvim-tech/lvim-msgarea" },
     })
