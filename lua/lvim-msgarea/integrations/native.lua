@@ -27,6 +27,61 @@ local gen = 0
 --- live cmdline when it runs, so the single pass sees the final text).
 local refresh_pending = false
 
+---@type string[]|nil  every help tag on the runtimepath, read once per command line
+local help_cache = nil
+
+--- Every help tag Neovim would search, from the `doc/tags` files on the runtimepath.
+---
+--- `:help` cannot be broadened through `getcompletion` the way other commands are: with an empty argument it
+--- answers with the tags matching "help" (that is what a bare `:help` opens), and never with more than a few
+--- hundred — so the fuzzy ranking only ever saw the tags that happen to contain "help".
+---@return string[]
+function M.help_tags()
+    if help_cache then
+        return help_cache
+    end
+    local tags, seen = {}, {}
+    for _, file in ipairs(api.nvim_get_runtime_file("doc/tags", true)) do
+        local handle = io.open(file, "r")
+        if handle then
+            for line in handle:lines() do
+                local tag = line:match("^([^\t]+)\t")
+                if tag and tag ~= "help-tags" and not seen[tag] then
+                    seen[tag] = true
+                    tags[#tags + 1] = tag
+                end
+            end
+            handle:close()
+        end
+    end
+    table.sort(tags)
+    help_cache = tags
+    return tags
+end
+
+--- Order ranked help tags for reading: the tag typed in full, then the MANUALS (the `*.txt` tags, one per help
+--- file), then everything else — sections, commands, functions — each group keeping its ranking. A manual leads
+--- only when its name holds the fragment as written, so a loose fuzzy hit never jumps ahead of a close one.
+---@generic T: { text: string }
+---@param ranked T[]
+---@param fragment string
+---@return T[]
+function M.order_help(ranked, fragment)
+    local exact, manuals, rest = {}, {}, {}
+    local needle = fragment:lower()
+    for _, item in ipairs(ranked) do
+        local name = item.text:match("^(.*)%.txt$")
+        if item.text == fragment then
+            exact[#exact + 1] = item
+        elseif name and name:lower():find(needle, 1, true) then
+            manuals[#manuals + 1] = item
+        else
+            rest[#rest + 1] = item
+        end
+    end
+    return vim.list_extend(vim.list_extend(exact, manuals), rest)
+end
+
 --- The msgarea module (loose require so this can load without it).
 ---@return table?
 local function area()
@@ -98,11 +153,18 @@ local function refresh()
             stem, token = "", line
         end
     end
-    local bprefix = token:match("^(.*/)") or "" -- the path-prefix (dir) of the token; "" for a command/option
+    -- A help tag is one word whatever it holds (`i_CTRL-/`, `/\<`): never split like a path.
+    local is_help = not prompt and stem ~= "" and vim.fn.getcmdcompltype() == "help"
+    local bprefix = not is_help and token:match("^(.*/)") or "" -- the path-prefix (dir) of the token
     local fz = token:sub(#bprefix + 1) -- the part fuzzy-matched against the broadened candidates
     -- `cmdline` resolves a whole `:` line (command + args); a prompt has no command, so ask for its own kind.
     local kind = prompt and vim.fn.getcmdcompltype() or "cmdline"
-    local ok, cands = pcall(vim.fn.getcompletion, stem .. bprefix, kind)
+    local ok, cands
+    if is_help then
+        ok, cands = true, M.help_tags()
+    else
+        ok, cands = pcall(vim.fn.getcompletion, stem .. bprefix, kind)
+    end
     if not ok or not cands then
         cands = {}
     end
@@ -131,7 +193,7 @@ local function refresh()
     -- FULL candidate for accept. Fuzzy-match + sort on the basenames (cleaner than matching the whole path).
     local bases = {}
     for i, c in ipairs(cands) do
-        bases[i] = c:match("[^/]*/?$") or c -- "~/foo/bar/baz.lua" → "baz.lua"; "dir/" → "dir/"; a command → itself
+        bases[i] = not is_help and c:match("[^/]*/?$") or c -- "~/foo/bar/baz.lua" → "baz.lua"; "dir/" → "dir/"; a command → itself
     end
     -- the typed fragment is one literal word (a `!`, `^` or `$` in it is a character, not fzf syntax)
     fuzzy.filter(bases, fz, function(ranked)
@@ -141,6 +203,9 @@ local function refresh()
         items = {}
         for i, r in ipairs(ranked) do
             items[i] = { text = bases[r.idx], full = cands[r.idx], match = r.match }
+        end
+        if is_help then
+            items = M.order_help(items, fz)
         end
         if #items == 0 then
             sel = 0
@@ -406,6 +471,7 @@ function M.enable()
             -- expr map), but DEFER the zone render — clear_completion writes the zone buffer, forbidden under
             -- the CmdlineLeave textlock (E565), exactly like the CmdlineChanged sibling above.
             items, sel = {}, 0
+            help_cache = nil
             vim.schedule(function()
                 local m = area()
                 if m then
