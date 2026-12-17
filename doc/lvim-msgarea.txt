@@ -28,7 +28,7 @@ history (browsed in the zone with a filter bar), and opt-in completion docks
 ==============================================================================
 2. REQUIREMENTS                                       *lvim-msgarea-requirements*
 
-- Neovim >= 0.12.x
+- Neovim >= 0.13.x
 - lvim-utils (base)
 - lvim-ui (the float toolkit + the zone seams: set_host_provider / set_zone_hooks
   / zone_handoff)

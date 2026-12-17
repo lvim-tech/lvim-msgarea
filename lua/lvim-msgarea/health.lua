@@ -6,7 +6,7 @@
 
 local M = {}
 
--- The plugin gates Neovim >= 0.12, so `vim.health.{start,ok,warn,error,info}` always exist — no
+-- The plugin gates Neovim >= 0.13, so `vim.health.{start,ok,warn,error,info}` always exist — no
 -- `report_*` fallback shims needed.
 local health = vim.health
 local start = health.start
@@ -24,10 +24,10 @@ end
 function M.check()
     start("lvim-msgarea")
 
-    if vim.fn.has("nvim-0.12") == 1 then
-        ok("Neovim >= 0.12")
+    if vim.fn.has("nvim-0.13") == 1 then
+        ok("Neovim >= 0.13")
     else
-        err("Neovim >= 0.12 required")
+        err("Neovim >= 0.13 required")
     end
 
     -- Hard dependencies.

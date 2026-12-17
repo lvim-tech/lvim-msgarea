@@ -17,7 +17,7 @@ all of notify's message handling. On top of that it can host:
 
 ## Requirements
 
-Requires **Neovim >= 0.12.x** and four lvim-tech plugins:
+Requires **Neovim >= 0.13.x** and four lvim-tech plugins:
 [lvim-utils](https://github.com/lvim-tech/lvim-utils) (base),
 [lvim-ui](https://github.com/lvim-tech/lvim-ui) (the float toolkit + the zone seams),
 [lvim-hud](https://github.com/lvim-tech/lvim-hud) (the notify hub + the command-line) and
